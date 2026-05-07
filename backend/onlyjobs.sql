@@ -158,6 +158,24 @@ CREATE TABLE `report` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
+--
+-- Structure de la table `abonnement`
+--
+
+CREATE TABLE `abonnement` (
+  `id` int(11) NOT NULL,
+  `dateDebut` datetime DEFAULT NULL,
+  `dateFin` datetime DEFAULT NULL,
+  `statut` varchar(50) NOT NULL DEFAULT 'actif',
+  `typeForfait` varchar(100) NOT NULL,
+  `prix` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `duree` int(11) NOT NULL DEFAULT 0,
+  `datePaiement` datetime DEFAULT NULL,
+  `modePaiement` varchar(50) DEFAULT NULL,
+  `freelancer_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 
 --
 -- Structure de la table `service`
@@ -171,8 +189,8 @@ CREATE TABLE `service` (
   `categorie` varchar(100) NOT NULL,
   `statut` varchar(50) NOT NULL DEFAULT 'actif',
   `freelancer_id` int(11) NOT NULL,
-  `annonce_id` int(11) DEFAULT NULL,
-  `client_id` int(11) DEFAULT NULL,
+  `annonce_id` int(11) NOT NULL,
+  `client_id` int(11) NOT NULL,
   `date_choix` datetime DEFAULT NULL
 ) ;
 

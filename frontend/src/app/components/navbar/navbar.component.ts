@@ -1,6 +1,7 @@
 import { Component, output } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-navbar',
@@ -28,5 +29,14 @@ export class NavbarComponent {
   logout(): void {
     this.authService.logout();
     this.toastService.info('Vous etes deconnecte');
+  }
+
+  openStripeCheckout(): void {
+    const url = environment.stripeCheckoutUrl;
+    if (!url || url.includes('replace_me')) {
+      this.toastService.error('Lien Stripe manquant. Configurez stripeCheckoutUrl.');
+      return;
+    }
+    window.open(url, '_blank');
   }
 }

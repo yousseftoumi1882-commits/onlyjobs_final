@@ -42,6 +42,9 @@
             <span class="badge bg-light text-primary ms-1">{{ authService.currentUser()?.role }}</span>
           </span>
           @if (authService.isFreelancer()) {
+            <button class="btn btn-light me-2" (click)="openStripeCheckout()">
+              <i class="bi bi-stars me-1"></i>S'abonner
+            </button>
             <button class="btn btn-outline-light me-2" (click)="changeSection('profile')">
               <i class="bi bi-pencil-square me-1"></i>Mon Profil
             </button>

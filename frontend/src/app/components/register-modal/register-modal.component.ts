@@ -23,6 +23,7 @@ export class RegisterModalComponent {
   submitting = signal(false);
 
   openLogin = output<void>();
+  registerSuccess = output<void>();
 
   private modal: any;
 
@@ -70,7 +71,10 @@ export class RegisterModalComponent {
 
       const user = this.authService.currentUser();
       this.toastService.success(`Bienvenue ${user?.nom}! Inscription reussie.`);
-      this.openLogin.emit();
+      this.registerSuccess.emit();
+      if (user?.role !== 'freelancer') {
+        this.openLogin.emit();
+      }
     } catch (err: any) {
       const message = err?.error?.detail || 'Erreur d\'inscription';
       this.error.set(message);

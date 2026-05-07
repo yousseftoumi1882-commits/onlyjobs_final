@@ -66,8 +66,8 @@ class ServiceRequest(BaseModel):
     categorie: str
     statut: Optional[str] = None
     freelancer_id: int
-    annonce_id: Optional[int] = None
-    client_id: Optional[int] = None
+    annonce_id: int
+    client_id: int
 
 class ServiceUpdate(BaseModel):
     titre: Optional[str] = None
@@ -75,8 +75,8 @@ class ServiceUpdate(BaseModel):
     delai: Optional[int] = None
     categorie: Optional[str] = None
     statut: Optional[str] = None
-    annonce_id: Optional[int] = None
-    client_id: Optional[int] = None
+    annonce_id: int
+    client_id: int
     date_choix: Optional[str] = None
 
 class ServiceChooseRequest(BaseModel):
@@ -452,26 +452,26 @@ def create_service(data: ServiceRequest, session: Session = Depends(get_session)
     if not freelancer:
         raise HTTPException(status_code=404, detail="Freelancer non trouve")
 
-    if data.annonce_id is not None:
-        annonce = session.get(Annonce, data.annonce_id)
-        if not annonce:
-            raise HTTPException(status_code=404, detail="Annonce non trouvee")
+    annonce = session.get(Annonce, data.annonce_id)
+    if not annonce:
+        raise HTTPException(status_code=404, detail="Annonce non trouvee")
 
-    if data.client_id is not None:
-        client = session.get(Client, data.client_id)
-        if not client:
-            raise HTTPException(status_code=404, detail="Client non trouve")
+    client = session.get(Client, data.client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail="Client non trouve")
 
     # Prevent duplicate orders for the same annonce by the same client
-    if data.annonce_id is not None and data.client_id is not None:
-        existing = session.exec(
-            select(Service).where(
-                Service.annonce_id == data.annonce_id,
-                Service.client_id == data.client_id,
-            )
-        ).first()
-        if existing:
-            raise HTTPException(status_code=400, detail="Vous avez deja commande cette annonce")
+    # Allow re-ordering only if the latest service is marked as "fait".
+    latest = session.exec(
+        select(Service)
+        .where(
+            Service.annonce_id == data.annonce_id,
+            Service.client_id == data.client_id,
+        )
+        .order_by(Service.idService.desc())
+    ).first()
+    if latest and latest.statut != "fait":
+        raise HTTPException(status_code=400, detail="Vous avez deja commande cette annonce")
 
     service = Service(
         titre=data.titre,
@@ -537,16 +537,15 @@ def update_service(service_id: int, data: ServiceUpdate, session: Session = Depe
         service.categorie = data.categorie
     if data.statut is not None:
         service.statut = data.statut
-    if data.annonce_id is not None:
-        annonce = session.get(Annonce, data.annonce_id)
-        if not annonce:
-            raise HTTPException(status_code=404, detail="Annonce non trouvee")
-        service.annonce_id = data.annonce_id
-    if data.client_id is not None:
-        client = session.get(Client, data.client_id)
-        if not client:
-            raise HTTPException(status_code=404, detail="Client non trouve")
-        service.client_id = data.client_id
+    annonce = session.get(Annonce, data.annonce_id)
+    if not annonce:
+        raise HTTPException(status_code=404, detail="Annonce non trouvee")
+    service.annonce_id = data.annonce_id
+
+    client = session.get(Client, data.client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail="Client non trouve")
+    service.client_id = data.client_id
     if data.date_choix is not None:
         service.date_choix = data.date_choix
 

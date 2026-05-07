@@ -649,7 +649,12 @@ export class AnnonceListComponent implements OnInit {
     if (!this.authService.isClient()) return false;
     const user = this.authService.currentUser();
     if (!user || !annonceId) return false;
-    return this.services.some((s) => s.annonce_id === annonceId && s.client_id === user.id);
+    const lastOrder = this.services
+      .filter((s) => s.annonce_id === annonceId && s.client_id === user.id)
+      .sort((a, b) => (b.idService ?? 0) - (a.idService ?? 0))[0];
+
+    if (!lastOrder) return false;
+    return lastOrder.statut !== 'fait';
   }
 
   chooseAnnonce(annonce: Annonce): void {

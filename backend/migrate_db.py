@@ -113,5 +113,18 @@ def run_migrations():
         except Exception as e:
             print(f"Column 'prix' might not exist in service or error: {e}")
 
+        # Enforce required annonce_id and client_id for service
+        try:
+            conn.execute(text("ALTER TABLE service MODIFY COLUMN annonce_id INT(11) NOT NULL;"))
+            print("Enforced NOT NULL on service.annonce_id.")
+        except Exception as e:
+            print(f"Could not enforce NOT NULL on service.annonce_id: {e}")
+
+        try:
+            conn.execute(text("ALTER TABLE service MODIFY COLUMN client_id INT(11) NOT NULL;"))
+            print("Enforced NOT NULL on service.client_id.")
+        except Exception as e:
+            print(f"Could not enforce NOT NULL on service.client_id: {e}")
+
 if __name__ == "__main__":
     run_migrations()

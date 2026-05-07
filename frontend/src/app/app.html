@@ -68,7 +68,31 @@
 <app-freelancer-modal [freelancerId]="selectedFreelancerId()"></app-freelancer-modal>
 
 <app-login-modal (loginSuccess)="onLoginSuccess()"></app-login-modal>
-<app-register-modal (openLogin)="openLoginModal()"></app-register-modal>
+<app-register-modal (openLogin)="openLoginModal()" (registerSuccess)="onRegisterSuccess()"></app-register-modal>
+
+<!-- Forced profile completion modal (freelancer) -->
+<div
+  class="modal fade"
+  id="profileCompletionModal"
+  tabindex="-1"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-person-check me-2"></i>Completez votre profil
+        </h5>
+      </div>
+      <div class="modal-body p-0">
+        <app-profile-edit
+          [forceCompletion]="true"
+          (profileCompleted)="onProfileCompleted()">
+        </app-profile-edit>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Toast notifications -->
 <app-toast></app-toast>

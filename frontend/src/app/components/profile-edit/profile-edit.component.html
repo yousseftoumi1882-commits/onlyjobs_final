@@ -7,9 +7,11 @@
           <h1 class="fw-bold">
             <i class="bi bi-person-circle text-primary me-2"></i>Complétez votre profil
           </h1>
-          <button class="btn btn-outline-secondary" (click)="cancel()" [disabled]="saving()">
-            <i class="bi bi-x"></i> Annuler
-          </button>
+          @if (!forceCompletion) {
+            <button class="btn btn-outline-secondary" (click)="cancel()" [disabled]="saving()">
+              <i class="bi bi-x"></i> Annuler
+            </button>
+          }
         </div>
         <p class="text-muted">Remplissez les informations ci-dessous pour que les clients vous trouvent facilement</p>
       </div>
@@ -118,13 +120,15 @@
 
               <!-- Action Buttons -->
               <div class="d-flex gap-2 justify-content-end">
-                <button
-                  class="btn btn-outline-secondary"
-                  (click)="cancel()"
-                  [disabled]="saving()"
-                >
-                  <i class="bi bi-x me-2"></i>Annuler
-                </button>
+                @if (!forceCompletion) {
+                  <button
+                    class="btn btn-outline-secondary"
+                    (click)="cancel()"
+                    [disabled]="saving()"
+                  >
+                    <i class="bi bi-x me-2"></i>Annuler
+                  </button>
+                }
                 <button
                   class="btn btn-primary"
                   (click)="saveProfile()"

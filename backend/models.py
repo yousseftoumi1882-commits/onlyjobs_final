@@ -54,8 +54,8 @@ class Service(SQLModel, table=True):
     categorie: str = Field(sa_column=Column(String(100)))
     statut: str = Field(default="actif", sa_column=Column(String(50)))
     freelancer_id: int = Field(foreign_key="freelancer.id")
-    annonce_id: Optional[int] = Field(default=None, foreign_key="annonce.idAnnonce")
-    client_id: Optional[int] = Field(default=None, foreign_key="client.id")
+    annonce_id: int = Field(foreign_key="annonce.idAnnonce")
+    client_id: int = Field(foreign_key="client.id")
     date_choix: Optional[str] = Field(default=None, sa_column=Column(String(50)))
 
 # ============= TABLE RATING =============
@@ -78,3 +78,16 @@ class Report(SQLModel, table=True):
     freelancer_id: Optional[int] = Field(default=None, foreign_key="freelancer.id")
     client_id: Optional[int] = Field(default=None, foreign_key="client.id")
     reporter_id: int = Field(foreign_key="utilisateur.id")
+
+# ============= TABLE ABONNEMENT =============
+class Abonnement(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    dateDebut: Optional[str] = Field(default=None, sa_column=Column(String(50)))
+    dateFin: Optional[str] = Field(default=None, sa_column=Column(String(50)))
+    statut: str = Field(default="actif", sa_column=Column(String(50)))
+    typeForfait: str = Field(sa_column=Column(String(100)))
+    prix: float = Field(default=0.0)
+    duree: int = Field(default=0)
+    datePaiement: Optional[str] = Field(default=None, sa_column=Column(String(50)))
+    modePaiement: Optional[str] = Field(default=None, sa_column=Column(String(50)))
+    freelancer_id: int = Field(foreign_key="freelancer.id")

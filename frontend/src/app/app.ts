@@ -13,8 +13,12 @@ import { ProfileEditComponent } from './components/profile-edit/profile-edit.com
 import { AdminModerationComponent } from './components/admin-moderation/admin-moderation.component';
 import { FreelancerService } from './services/freelancer.service';
 import { AnnonceService } from './services/annonce.service';
+import { ProfilService } from './services/profil.service';
+import { AuthService } from './services/auth.service';
 import { FreelancerDetail } from './models/freelancer.model';
 import { Annonce } from './models/annonce.model';
+
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-root',
@@ -39,6 +43,8 @@ import { Annonce } from './models/annonce.model';
 export class App {
   @ViewChild(LoginModalComponent) loginModal!: LoginModalComponent;
   @ViewChild(RegisterModalComponent) registerModal!: RegisterModalComponent;
+
+  private profileCompletionModal: any;
 
   currentSection = signal('freelancers');
   freelancers = signal<FreelancerDetail[]>([]);
@@ -69,7 +75,9 @@ export class App {
 
   constructor(
     private freelancerService: FreelancerService,
-    private annonceService: AnnonceService
+    private annonceService: AnnonceService,
+    private profilService: ProfilService,
+    private authService: AuthService
   ) {
     this.loadFreelancers();
     this.loadAnnonces();
@@ -125,5 +133,47 @@ export class App {
   onLoginSuccess(): void {
     this.loadFreelancers();
     this.loadAnnonces();
+  }
+
+  onRegisterSuccess(): void {
+    this.loadFreelancers();
+    this.loadAnnonces();
+    this.ensureProfileCompletion();
+  }
+
+  onProfileCompleted(): void {
+    if (this.profileCompletionModal) {
+      this.profileCompletionModal.hide();
+    }
+  }
+
+  private ensureProfileCompletion(): void {
+    const user = this.authService.currentUser();
+    if (!user || user.role !== 'freelancer') return;
+
+    this.profilService.getProfilByFreelancer(user.id).subscribe({
+      next: (profil) => {
+        if (!this.isProfileComplete(profil)) {
+          this.openProfileCompletionModal();
+        }
+      },
+      error: (err) => {
+        if (err?.status === 404) {
+          this.openProfileCompletionModal();
+        }
+      }
+    });
+  }
+
+  private openProfileCompletionModal(): void {
+    const modalElement = document.getElementById('profileCompletionModal');
+    if (modalElement) {
+      this.profileCompletionModal = new bootstrap.Modal(modalElement);
+      this.profileCompletionModal.show();
+    }
+  }
+
+  private isProfileComplete(profil: { description?: string; competences?: string; experience?: string }): boolean {
+    return !!profil.description?.trim() && !!profil.competences?.trim() && !!profil.experience?.trim();
   }
 }

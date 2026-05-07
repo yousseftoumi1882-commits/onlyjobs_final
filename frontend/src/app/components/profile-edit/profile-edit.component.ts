@@ -1,4 +1,4 @@
-import { Component, signal, output, OnInit } from '@angular/core';
+import { Component, signal, output, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -16,6 +16,8 @@ import { environment } from '../../../environments/environment';
   styleUrl: './profile-edit.component.css'
 })
 export class ProfileEditComponent implements OnInit {
+  @Input() forceCompletion = false;
+
   profil = signal<Profil | null>(null);
   loading = signal(false);
   saving = signal(false);
@@ -26,9 +28,11 @@ export class ProfileEditComponent implements OnInit {
   experience = '';
   photo: File | null = null;
   photoPreview: string | null = null;
+  photoPath: string | null = null;
 
   // Output event to navigate back
   sectionChanged = output<string>();
+  profileCompleted = output<void>();
 
   constructor(
     private profilService: ProfilService,
@@ -63,7 +67,8 @@ export class ProfileEditComponent implements OnInit {
         this.competences = data.competences || '';
         this.experience = data.experience || '';
         if (data.photo) {
-          this.photoPreview = data.photo;
+          this.photoPath = data.photo;
+          this.photoPreview = this.getPhotoUrl(data.photo);
         }
         this.loading.set(false);
       },
@@ -105,6 +110,7 @@ export class ProfileEditComponent implements OnInit {
     const file = event.target.files?.[0];
     if (file) {
       this.photo = file;
+      this.photoPath = null;
 
       // Create preview
       const reader = new FileReader();
@@ -116,6 +122,11 @@ export class ProfileEditComponent implements OnInit {
   }
 
   saveProfile(): void {
+    if (this.forceCompletion && !this.isProfileComplete()) {
+      this.toastService.warning('Veuillez remplir description, competences et experience');
+      return;
+    }
+
     const profil = this.profil();
     if (!profil || !profil.idProfil) {
       this.toastService.error('Profil non trouvé');
@@ -139,7 +150,7 @@ export class ProfileEditComponent implements OnInit {
         }
       });
     } else {
-      this.saveProfileData(profil.idProfil, this.photoPreview || undefined);
+      this.saveProfileData(profil.idProfil, this.photoPath || undefined);
     }
   }
 
@@ -157,6 +168,9 @@ export class ProfileEditComponent implements OnInit {
         this.photo = null;
         this.saving.set(false);
         this.toastService.success('Profil mis à jour avec succès!');
+        if (this.forceCompletion && this.isProfileComplete()) {
+          this.profileCompleted.emit();
+        }
       },
       error: () => {
         this.saving.set(false);
@@ -165,7 +179,19 @@ export class ProfileEditComponent implements OnInit {
     });
   }
 
+  private getPhotoUrl(path: string): string {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    return `${environment.apiUrl}${path}`;
+  }
+
   cancel(): void {
-    this.sectionChanged.emit('freelancers');
+    if (!this.forceCompletion) {
+      this.sectionChanged.emit('freelancers');
+    }
+  }
+
+  private isProfileComplete(): boolean {
+    return !!this.description.trim() && !!this.competences.trim() && !!this.experience.trim();
   }
 }
